@@ -22,9 +22,13 @@ class DataGetter : public QObject{
             data += serie->readAll();
             if(!data.contains("\r")){
                qDebug() << data;
+               emit sendData(data);
             }
        }); 
      }
+     
+     signals:
+     void sendData(QString data);
 
      private:
      QSerialPort* serie;
