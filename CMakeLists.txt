@@ -9,14 +9,14 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets Charts)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Charts SerialPort)
 
 add_executable(datareciver
     main.cpp
-    datagetter.cpp
 )
 
 target_link_libraries(datareciver PRIVATE
     Qt6::Widgets
     Qt6::Charts
+    Qt6::SerialPort
 )
