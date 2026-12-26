@@ -2,7 +2,7 @@
 #include <QSerialPort>
 #include <QDebug>
 #include <QString>
-
+#include <QStringList>
 
 class DataGetter : public QObject{
     Q_OBJECT
@@ -10,6 +10,11 @@ class DataGetter : public QObject{
     public:
     DataGetter(QObject* parent = nullptr)
         : QObject(parent) , serie(new QSerialPort(this)) {}
+    ~DataGetter(){
+        if(serie->isOpen()){
+           serie->close();
+        }
+    }
 
     public slots:
     //وقتی ترد استارت خورد این تابع صدا زده میشه
@@ -21,14 +26,18 @@ class DataGetter : public QObject{
             QByteArray data;
             data += serie->readAll();
             if(!data.contains("\r")){
-               qDebug() << data;
-               emit sendData(data);
+               QStringList position = QString::fromUtf8(data).split(',');
+               if(!position.isEmpty()){
+                  int x = position[0].toInt();
+                  int y = position[1].toInt();
+                  emit sendData(x,y);
+               }
             }
        }); 
      }
      
      signals:
-     void sendData(QString data);
+     void sendData(int x,int y);
 
      private:
      QSerialPort* serie;
