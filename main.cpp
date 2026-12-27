@@ -8,10 +8,20 @@
 #include <QtCharts/QLineSeries>
 #include <QtCharts/QChart>
 #include <QtCharts/QChartView>
+#include <QSqlDatabase>
+#include <QSqlError>
+#include <QDebug>
 
 int main(int argc,char* argv[]){
     QApplication app(argc,argv);
     QWidget window;
+
+    //ساخت و اضافه کردن دیتابیس
+    QSqlDatabase base = QSqlDatabase::addDatabase("QSQLITE");
+    base.setDatabaseName("Position.db");
+    if(base.open()){
+       qDebug() << base.lastError();
+    }
     
     //ساخت نمودار و رسم آن
     QLineSeries* serie = new QLineSeries(&window);

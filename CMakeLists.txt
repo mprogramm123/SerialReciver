@@ -9,7 +9,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets Charts SerialPort)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Charts SerialPort Sql)
 # این خط به سی‌میک میگه moc رو بساز ولی خود فایل رو جدا کامپایل نکن:
 set_source_files_properties(datagetter.cpp PROPERTIES HEADER_FILE_ONLY TRUE)
 
@@ -22,4 +22,5 @@ target_link_libraries(datareciver PRIVATE
     Qt6::Widgets
     Qt6::Charts
     Qt6::SerialPort
+    Qt6::Sql
 )
