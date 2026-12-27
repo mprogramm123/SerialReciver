@@ -11,6 +11,7 @@
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QDebug>
+#include <QSqlQuery>
 
 int main(int argc,char* argv[]){
     QApplication app(argc,argv);
@@ -19,9 +20,15 @@ int main(int argc,char* argv[]){
     //ساخت و اضافه کردن دیتابیس
     QSqlDatabase base = QSqlDatabase::addDatabase("QSQLITE");
     base.setDatabaseName("Position.db");
-    if(base.open()){
+    if(!base.open()){
        qDebug() << base.lastError();
     }
+    QSqlQuery create(base);
+    create.exec("CREATE TABLE IF NOT EXISTS position("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT ,"
+        "x INTEGER ,"
+        "y INTEGER "
+        ")");
     
     //ساخت نمودار و رسم آن
     QLineSeries* serie = new QLineSeries(&window);

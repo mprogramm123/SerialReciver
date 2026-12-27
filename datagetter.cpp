@@ -3,13 +3,22 @@
 #include <QDebug>
 #include <QString>
 #include <QStringList>
+#include <QSqlDatabase>
+#include <QSqlError>
+#include <QSqlQuery>
 
 class DataGetter : public QObject{
     Q_OBJECT
     
     public:
     DataGetter(QObject* parent = nullptr)
-        : QObject(parent) , serie(new QSerialPort(this)) {}
+        : QObject(parent) , serie(new QSerialPort(this)) {
+            database = QSqlDatabase::addDatabase("QSQLITE","Worker");
+                  database.setDatabaseName("Position.db");
+                  if(!database.open()){
+                     qDebug() << database.lastError();
+                  }
+        }
     ~DataGetter(){
         if(serie->isOpen()){
            serie->close();
@@ -31,6 +40,20 @@ class DataGetter : public QObject{
                   int x = position[0].toInt();
                   int y = position[1].toInt();
                   emit sendData(x,y);
+
+                  //اضافه کردن دیتا به دیتابیس
+                  QSqlQuery insert(database);
+                  database.transaction();
+                  insert.prepare("INSERT INTO position(x,y) VALUES(:x,:y)");
+                  insert.bindValue(":x",x);
+                  insert.bindValue(":y",y);
+                  
+                  if(!insert.exec()){
+                    database.rollback();
+                    qDebug() << database.lastError();
+                    return;
+                  }
+                  database.commit();
                }
             }
        }); 
@@ -41,6 +64,7 @@ class DataGetter : public QObject{
 
      private:
      QSerialPort* serie;
+     QSqlDatabase database;
 };
 #include "datagetter.moc"
 
